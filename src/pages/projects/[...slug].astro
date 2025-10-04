@@ -1,0 +1,241 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { getCollection } from 'astro:content';
+import { Content } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content: ProjectContent, headings } = await project.render();
+---
+
+<MainLayout title={`${project.data.title} - Sahil Kayastha`}>
+  <main class="min-h-screen py-16 px-8">
+    <div class="max-w-4xl mx-auto">
+      <!-- Project Header -->
+      <header class="mb-12">
+        <!-- Back Navigation -->
+        <nav class="mb-8">
+          <a 
+            href="/" 
+            class="inline-flex items-center text-gray-400 hover:text-white transition-colors duration-200"
+          >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Portfolio
+          </a>
+        </nav>
+
+        <!-- Project Title -->
+        <h1 class="gradient-text text-shadow-lg mb-6 text-4xl md:text-5xl lg:text-6xl">
+          {project.data.title}
+        </h1>
+
+        <!-- Project Meta Information -->
+        <div class="flex flex-wrap items-center gap-4 mb-8 text-gray-400">
+          <span class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            {project.data.publishDate.toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric' 
+            })}
+          </span>
+          
+          <!-- Project Links -->
+          <div class="flex gap-4">
+            {project.data.liveUrl && (
+              <a 
+                href={project.data.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary text-sm"
+              >
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+                Live Demo
+              </a>
+            )}
+            {project.data.githubUrl && (
+              <a 
+                href={project.data.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary text-sm"
+              >
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                </svg>
+                View Code
+              </a>
+            )}
+          </div>
+        </div>
+
+        <!-- Project Description -->
+        <p class="text-xl text-gray-300 leading-relaxed mb-8">
+          {project.data.description}
+        </p>
+
+        <!-- Project Tags -->
+        <div class="flex flex-wrap gap-3">
+          {project.data.tags.map((tag) => (
+            <span class="px-4 py-2 glass rounded-full text-sm font-medium text-gray-200 hover:bg-white/20 transition-colors duration-200">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </header>
+
+      <!-- Project Image -->
+      <div class="mb-12">
+        <div class="relative rounded-xl overflow-hidden glass">
+          <img 
+            src={project.data.imageSrc} 
+            alt={project.data.imageAlt}
+            class="w-full h-auto object-cover"
+          />
+        </div>
+      </div>
+
+      <!-- Project Content -->
+      <article class="prose prose-lg prose-invert max-w-none">
+        <ProjectContent />
+      </article>
+
+      <!-- Table of Contents (if headings exist) -->
+      {headings && headings.length > 0 && (
+        <aside class="mt-16 glass p-6 rounded-xl">
+          <h3 class="text-xl font-semibold text-white mb-4">Table of Contents</h3>
+          <nav>
+            <ul class="space-y-2">
+              {headings.map((heading) => (
+                <li>
+                  <a 
+                    href={`#${heading.slug}`}
+                    class="text-gray-300 hover:text-white transition-colors duration-200 block py-1"
+                    style={`padding-left: ${(heading.depth - 1) * 1}rem`}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )}
+    </div>
+  </main>
+</MainLayout>
+
+<style>
+  /* Custom prose styles for the project content */
+  .prose {
+    color: #e5e7eb;
+  }
+  
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4,
+  .prose h5,
+  .prose h6 {
+    color: #ffffff;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Consolas', monospace;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+  }
+  
+  .prose h1 {
+    font-size: 2.5rem;
+    border-bottom: 2px solid #374151;
+    padding-bottom: 0.5rem;
+  }
+  
+  .prose h2 {
+    font-size: 2rem;
+    color: #60a5fa;
+  }
+  
+  .prose h3 {
+    font-size: 1.5rem;
+    color: #a78bfa;
+  }
+  
+  .prose p {
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+  }
+  
+  .prose ul,
+  .prose ol {
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+  }
+  
+  .prose li {
+    margin-bottom: 0.5rem;
+  }
+  
+  .prose code {
+    background-color: #374151;
+    color: #fbbf24;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+  }
+  
+  .prose pre {
+    background-color: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+  }
+  
+  .prose pre code {
+    background-color: transparent;
+    color: #e5e7eb;
+    padding: 0;
+  }
+  
+  .prose blockquote {
+    border-left: 4px solid #60a5fa;
+    background-color: #1f2937;
+    padding: 1rem 1.5rem;
+    margin: 1.5rem 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  
+  .prose a {
+    color: #60a5fa;
+    text-decoration: none;
+  }
+  
+  .prose a:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+  }
+  
+  .prose strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+  
+  .prose em {
+    color: #d1d5db;
+    font-style: italic;
+  }
+</style>

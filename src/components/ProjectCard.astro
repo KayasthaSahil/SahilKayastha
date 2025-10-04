@@ -1,0 +1,87 @@
+---
+export interface Props {
+  project: {
+    data: {
+      title: string;
+      description: string;
+      tags: string[];
+      imageSrc: string;
+      imageAlt: string;
+      githubUrl?: string;
+      liveUrl?: string;
+    };
+    slug: string;
+  };
+}
+
+const { project } = Astro.props;
+const projectUrl = `/projects/${project.slug}`;
+---
+
+<article class="group relative overflow-hidden rounded-xl glass hover:scale-105 transition-all duration-300 ease-out cursor-pointer">
+  <!-- Project Image -->
+  <div class="relative h-48 w-full overflow-hidden">
+    <img 
+      src={project.data.imageSrc} 
+      alt={project.data.imageAlt}
+      class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+    />
+    <!-- Overlay gradient for better text readability -->
+    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+  </div>
+
+  <!-- Card Content -->
+  <div class="p-6 space-y-4">
+    <!-- Project Title -->
+    <h3 class="text-xl font-semibold text-white group-hover:text-blue-300 transition-colors duration-200">
+      {project.data.title}
+    </h3>
+
+    <!-- Project Description -->
+    <p class="text-gray-300 text-sm leading-relaxed line-clamp-3">
+      {project.data.description}
+    </p>
+
+    <!-- Tags -->
+    <div class="flex flex-wrap gap-2">
+      {project.data.tags.map((tag) => (
+        <span class="px-3 py-1 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-xs font-medium text-gray-200 hover:bg-white/20 transition-colors duration-200">
+          {tag}
+        </span>
+      ))}
+    </div>
+
+    <!-- Action Links (optional, shown on hover) -->
+    <div class="flex gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      {project.data.liveUrl && (
+        <a 
+          href={project.data.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-medium rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 text-center"
+          onclick="event.stopPropagation()"
+        >
+          Live Demo
+        </a>
+      )}
+      {project.data.githubUrl && (
+        <a 
+          href={project.data.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 px-4 py-2 glass text-white text-sm font-medium rounded-lg hover:bg-white/20 transition-all duration-200 text-center"
+          onclick="event.stopPropagation()"
+        >
+          GitHub
+        </a>
+      )}
+    </div>
+  </div>
+
+  <!-- Clickable overlay for the entire card -->
+  <a 
+    href={projectUrl}
+    class="absolute inset-0 z-10"
+    aria-label={`View details for ${project.data.title}`}
+  ></a>
+</article>
